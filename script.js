@@ -1,7 +1,9 @@
-// 1. ตั้งค่าเชื่อมต่อ Supabase (เปลี่ยน URL และ Anon Key เป็นของคุณเอง)
+// 1. ตั้งค่าเชื่อมต่อ Supabase
 const SUPABASE_URL = 'https://muvvpogycgeylgfezyer.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_48Uzuk2J7ot3rEYE4SqrHg_a_JVKqCe';
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ป้องกัน SyntaxError กรณีเรียกใช้ตัวแปร supabase
+const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 // 2. อ้างอิง DOM Elements จาก HTML
 const expenseForm = document.getElementById('expense-form');
@@ -15,6 +17,8 @@ const clearBtn = document.getElementById('clear-btn');
 
 // 3. ฟังก์ชันดึงข้อมูลจาก Supabase และคำนวณอัปเดตหน้าจอ
 async function updateUI() {
+    if (!supabaseClient) return;
+
     // ดึงข้อมูลทั้งหมดจากตาราง mwit_expense_supabase
     const { data: expenses, error } = await supabaseClient
         .from('mwit_expense_supabase')
@@ -60,45 +64,58 @@ async function updateUI() {
     });
 }
 
-// 4. บันทึกข้อมูลใหม่ลง Supabase
-expenseForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const name = expenseName.value;
-    const cost = parseFloat(expenseCost.value);
+// 4. ฟังก์ชันบันทึกข้อมูลใหม่ลง Supabase
+async function saveData(e) {
+    if (e) e.preventDefault();
+    if (!supabaseClient) return;
 
-    if (name && cost > 0) {
+    const newRecord = {
+        item: expenseName.value.trim(),
+        expense: Number(expenseCost.value),
+        income: 0
+    };
+
+    if (newRecord.item && newRecord.expense > 0) {
         const { error } = await supabaseClient
             .from('mwit_expense_supabase')
-            .insert([
-                { item: name, expense: cost, income: 0 }
-            ]);
+            .insert([newRecord]);
 
         if (error) {
+            console.error('Error saving data:', error.message);
             alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
-            console.error(error);
         } else {
+            alert('บันทึกข้อมูลสำเร็จ');
             expenseName.value = '';
             expenseCost.value = '';
             updateUI(); // โหลดข้อมูลใหม่เพื่ออัปเดต UI
         }
     }
-});
+}
+
+// ผูก Event Listener
+if (expenseForm) {
+    expenseForm.addEventListener('submit', saveData);
+}
 
 // 5. ลบข้อมูลทั้งหมดในตาราง Supabase
-clearBtn.addEventListener('click', async () => {
-    if (confirm('ต้องการล้างข้อมูลรายจ่ายทั้งหมดใช่ไหม?')) {
-        const { error } = await supabaseClient
-            .from('mwit_expense_supabase')
-            .delete()
-            .neq('id', 0);
+if (clearBtn) {
+    clearBtn.addEventListener('click', async () => {
+        if (!supabaseClient) return;
 
-        if (!error) {
-            updateUI();
-        } else {
-            console.error('Error clearing data:', error);
+        if (confirm('ต้องการล้างข้อมูลรายจ่ายทั้งหมดใช่ไหม?')) {
+            const { error } = await supabaseClient
+                .from('mwit_expense_supabase')
+                .delete()
+                .neq('id', 0);
+
+            if (!error) {
+                updateUI();
+            } else {
+                console.error('Error clearing data:', error);
+            }
         }
-    }
-});
+    });
+}
 
 // เรียกทำงานทันทีเมื่อเปิดหน้าเว็บ
 updateUI();
