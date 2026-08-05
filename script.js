@@ -1,4 +1,9 @@
-// อ้างอิง DOM Elements จาก HTML
+// 1. ประกาศตัวแปรรับ client ของ Supabase (ใส่ URL และ Key ของคุณ)
+const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+const SUPABASE_KEY = 'YOUR_ANON_KEY';
+const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// อ้างอิง DOM Elements จาก HTML (ใช้เหมือนเดิมได้เลย)
 const expenseForm = document.getElementById('expense-form');
 const expenseName = document.getElementById('expense-name');
 const expenseCost = document.getElementById('expense-cost');
@@ -8,19 +13,27 @@ const progressBar = document.getElementById('progress-bar');
 const warningMessage = document.getElementById('warning-message');
 const clearBtn = document.getElementById('clear-btn');
 
-// ดึงข้อมูลจาก LocalStorage (ถ้าไม่มีให้เริ่มด้วย Array ว่าง)
-let expenses = JSON.parse(localStorage.getItem('mwit_expenses')) || [];
+// 2. เปลี่ยนจาก LocalStorage เป็นดึงข้อมูลจาก Supabase
+async function updateUI() {
+    // ดึงข้อมูลทั้งหมดจากตาราง finance_logs
+    const { data: expenses, error } = await supabase
+        .from('finance_logs')
+        .select('*');
 
-// ฟังก์ชันอัปเดตหน้าจอและการคำนวณเงื่อนไขสีหลอด
-function updateUI() {
-    const total = expenses.reduce((sum, item) => sum + item.cost, 0);
+    if (error) {
+        console.error('Error fetching data:', error);
+        return;
+    }
+
+    // คำนวณยอดรวม โดยเปลี่ยนจาก item.cost เป็น item.expense
+    const total = expenses.reduce((sum, item) => sum + (item.expense || 0), 0);
     totalAmountElement.innerText = total;
 
     const target = 200;
     const percentage = Math.min((total / target) * 100, 100);
     progressBar.style.width = `${percentage}%`;
 
-    // ตรวจสอบเงื่อนไขตามบรีฟ
+    // ตรวจสอบเงื่อนไขตามบรีฟ (เหมือนเดิม)
     if (total > 200) {
         progressBar.style.backgroundColor = '#e07a5f'; // สีแดงพิกเซล
         warningMessage.innerText = '❌ ใช้เงินเกินกำหนด!';
@@ -35,15 +48,17 @@ function updateUI() {
         warningMessage.style.color = '#81b29a';
     }
 
-    // แสดงรายการประวัติรายจ่าย
+    // แสดงรายการประวัติรายจ่าย โดยเปลี่ยนชื่อ Property ให้ตรงตาราง Supabase
     expenseList.innerHTML = '';
     expenses.forEach(item => {
-        const li = document.createElement('li');
-        li.innerHTML = `<span>- ${item.name}</span> <strong>${item.cost} THB</strong>`;
-        expenseList.appendChild(li);
+        if (item.expense > 0) { // กรองเฉพาะรายการที่เป็นรายจ่าย
+            const li = document.createElement('li');
+            // เปลี่ยน item.name เป็น item.item และ item.cost เป็น item.expense
+            li.innerHTML = `<span>- ${item.item}</span> <strong>${item.expense} THB</strong>`;
+            expenseList.appendChild(li);
+        }
     });
 }
-
 // เหตุการณ์เมื่อกดบันทึกรายจ่ายใหม่
 expenseForm.addEventListener('submit', (e) => {
     e.preventDefault();
