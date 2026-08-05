@@ -1,7 +1,7 @@
 // 1. ตั้งค่าเชื่อมต่อ Supabase (เปลี่ยน URL และ Anon Key เป็นของคุณเอง)
 const SUPABASE_URL = 'https://muvvpogycgeylgfezyer.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_48Uzuk2J7ot3rEYE4SqrHg_a_JVKqCe';
-const supabaseC = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // 2. อ้างอิง DOM Elements จาก HTML
 const expenseForm = document.getElementById('expense-form');
@@ -16,7 +16,7 @@ const clearBtn = document.getElementById('clear-btn');
 // 3. ฟังก์ชันดึงข้อมูลจาก Supabase และคำนวณอัปเดตหน้าจอ
 async function updateUI() {
     // ดึงข้อมูลทั้งหมดจากตาราง mwit_expense_supabase
-    const { data: expenses, error } = await supabaseC
+    const { data: expenses, error } = await supabaseClient
         .from('mwit_expense_supabase')
         .select('*');
 
@@ -67,7 +67,7 @@ expenseForm.addEventListener('submit', async (e) => {
     const cost = parseFloat(expenseCost.value);
 
     if (name && cost > 0) {
-        const { error } = await supabaseC
+        const { error } = await supabaseClient
             .from('mwit_expense_supabase')
             .insert([
                 { item: name, expense: cost, income: 0 }
@@ -87,7 +87,7 @@ expenseForm.addEventListener('submit', async (e) => {
 // 5. ลบข้อมูลทั้งหมดในตาราง Supabase
 clearBtn.addEventListener('click', async () => {
     if (confirm('ต้องการล้างข้อมูลรายจ่ายทั้งหมดใช่ไหม?')) {
-        const { error } = await supabaseC
+        const { error } = await supabaseClient
             .from('mwit_expense_supabase')
             .delete()
             .neq('id', 0);
