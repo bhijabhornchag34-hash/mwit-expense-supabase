@@ -1,8 +1,3 @@
-<!-- 1. ต้องใส่บรรทัด CDN นี้ไว้ก่อนเสมอ -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<!-- 2. ค่อยตามด้วยไฟล์ script.js ของเรา -->
-<script src="script.js"></script>
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -26,11 +21,11 @@
 
         <form id="expense-form">
             <div class="form-control">
-                <label>&gt; รายการ:</label>
+                <label for="expense-name">&gt; รายการ:</label>
                 <input type="text" id="expense-name" placeholder="เช่น ข้าวโรงอาหาร" required>
             </div>
             <div class="form-control">
-                <label>&gt; จำนวนเงิน (บาท):</label>
+                <label for="expense-cost">&gt; จำนวนเงิน (บาท):</label>
                 <input type="number" id="expense-cost" min="1" placeholder="0" required>
             </div>
             <button type="submit" class="btn-submit">INSERT DATA</button>
@@ -43,6 +38,9 @@
         </div>
     </div>
 
+    <!-- 1. ดึง Supabase CDN มาก่อน -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- 2. เรียกใช้ script.js แค่บรรทัดเดียวตรงนี้ -->
     <script src="script.js"></script>
 </body>
 </html>
