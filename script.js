@@ -2,7 +2,6 @@
 const SUPABASE_URL = 'https://muvvpogycgeylgfezyer.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_48Uzuk2J7ot3rEYE4SqrHg_a_JVKqCe';
 
-// ป้องกัน SyntaxError กรณีเรียกใช้ตัวแปร supabase
 const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 // 2. อ้างอิง DOM Elements จาก HTML
@@ -15,17 +14,18 @@ const progressBar = document.getElementById('progress-bar');
 const warningMessage = document.getElementById('warning-message');
 const clearBtn = document.getElementById('clear-btn');
 
-// 3. ฟังก์ชันดึงข้อมูลจาก Supabase และคำนวณอัปเดตหน้าจอ
+// 3. ฟังก์ชันดึงข้อมูลจาก Supabase และคำนวณอัปเดตหน้าจอ (STEP 4)
 async function updateUI() {
     if (!supabaseClient) return;
 
-    // ดึงข้อมูลทั้งหมดจากตาราง mwit_expense_supabase
+    // ดึงข้อมูลทั้งหมดและเรียงลำดับรายการใหม่อยู่ด้านบนสุด (.order)
     const { data: expenses, error } = await supabaseClient
         .from('mwit_expense_supabase')
-        .select('*');
+        .select('*')
+        .order('id', { ascending: false });
 
     if (error) {
-        console.error('Error fetching data:', error);
+        console.error('Error fetching data:', error.message);
         return;
     }
 
@@ -40,28 +40,24 @@ async function updateUI() {
 
     // ตรวจสอบเงื่อนไขแจ้งเตือนและเปลี่ยนสีหลอด
     if (total > 200) {
-        progressBar.style.backgroundColor = '#e07a5f'; // สีแดง
+        progressBar.style.backgroundColor = '#e07a5f';
         warningMessage.innerText = '❌ ใช้เงินเกินกำหนด!';
         warningMessage.style.color = '#e07a5f';
     } else if (total >= 150) {
-        progressBar.style.backgroundColor = '#f4a261'; // สีส้ม
+        progressBar.style.backgroundColor = '#f4a261';
         warningMessage.innerText = '⚠️ ประหยัดด่วน ใกล้เต็มกำหนด!';
         warningMessage.style.color = '#f4a261';
     } else {
-        progressBar.style.backgroundColor = '#81b29a'; // สีเขียว
+        progressBar.style.backgroundColor = '#81b29a';
         warningMessage.innerText = '🟢 สถานะปลอดภัย';
         warningMessage.style.color = '#81b29a';
     }
 
-    // แสดงรายการประวัติรายจ่าย
-    expenseList.innerHTML = '';
-    expenses.forEach(item => {
-        if (item.expense > 0) {
-            const li = document.createElement('li');
-            li.innerHTML = `<span>- ${item.item}</span> <strong>${item.expense} THB</strong>`;
-            expenseList.appendChild(li);
-        }
-    });
+    // แสดงรายการประวัติรายจ่ายโดยใช้ .map()
+    expenseList.innerHTML = expenses
+        .filter(item => item.expense > 0)
+        .map(item => `<li><span>- ${item.item}</span> <strong>${item.expense} THB</strong></li>`)
+        .join('');
 }
 
 // 4. ฟังก์ชันบันทึกข้อมูลใหม่ลง Supabase
@@ -87,7 +83,7 @@ async function saveData(e) {
             alert('บันทึกข้อมูลสำเร็จ');
             expenseName.value = '';
             expenseCost.value = '';
-            updateUI(); // โหลดข้อมูลใหม่เพื่ออัปเดต UI
+            updateUI();
         }
     }
 }
@@ -111,7 +107,7 @@ if (clearBtn) {
             if (!error) {
                 updateUI();
             } else {
-                console.error('Error clearing data:', error);
+                console.error('Error clearing data:', error.message);
             }
         }
     });
