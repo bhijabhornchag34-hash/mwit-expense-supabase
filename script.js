@@ -1,6 +1,6 @@
 // 1. ตั้งค่าเชื่อมต่อ Supabase (เปลี่ยน URL และ Anon Key เป็นของคุณเอง)
-const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
-const SUPABASE_KEY = 'YOUR_ANON_KEY';
+const SUPABASE_URL = 'https://muvvpogycgeylgfezyer.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_48Uzuk2J7ot3rEYE4SqrHg_a_JVKqCe';
 const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // 2. อ้างอิง DOM Elements จาก HTML
