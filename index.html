@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MWIT Daily Tracker - Maitree Cream Edition</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>[ MWIT EXPENSE ]</h1>
+        <p class="subtitle">GOAL: ไม่เกิน 200 BAHT / DAY</p>
+
+        <div class="budget-status">
+            <h2>วันนี้ใช้ไป: <span id="total-amount">0</span> บาท</h2>
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <p id="warning-message" class="warning-text"></p>
+        </div>
+
+        <form id="expense-form">
+            <div class="form-control">
+                <label>&gt; รายการ:</label>
+                <input type="text" id="expense-name" placeholder="เช่น ข้าวโรงอาหาร" required>
+            </div>
+            <div class="form-control">
+                <label>&gt; จำนวนเงิน (บาท):</label>
+                <input type="number" id="expense-cost" min="1" placeholder="0" required>
+            </div>
+            <button type="submit" class="btn-submit">INSERT DATA</button>
+        </form>
+
+        <div class="history">
+            <h3>HISTORY LOG</h3>
+            <ul id="expense-list"></ul>
+            <button id="clear-btn" class="btn-clear">RESET DAY</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
